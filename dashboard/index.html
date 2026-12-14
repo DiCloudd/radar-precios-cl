@@ -544,10 +544,16 @@ $("#q").oninput = async e => { state.q = e.target.value; state.page = 0; render(
 $("#sort").onchange = e => { state.sort = e.target.value; render(); };
 
 let fullLoading = null;
+function unpackCatalog(c) {              // products.json compacto (columnas + filas, links abreviados) -> productos
+  if (Array.isArray(c)) return c;
+  const pre = c.prefixes || [], link = v => Array.isArray(v) ? pre[v[0]] + v[1] : v;
+  return c.rows.map(r => { const p = {}; c.cols.forEach((k, i) => p[k] = r[i]);
+    p.url = link(p.url); p.image = link(p.image); p.hist = p.hist || []; return p; });
+}
 async function ensureFull() {            // 📦 catálogo completo: solo al buscar, abrir "Todos" o un producto fuera del resumen
   if (!D || !D.coreOnly) return;
   fullLoading = fullLoading || fetch("products.json?t=" + Date.now()).then(r => r.json()).then(all => {
-    D.products = all; D.coreOnly = false; }).catch(() => {}).finally(() => { fullLoading = null; });
+    D.products = unpackCatalog(all); D.coreOnly = false; }).catch(() => {}).finally(() => { fullLoading = null; });
   await fullLoading;
 }
 
