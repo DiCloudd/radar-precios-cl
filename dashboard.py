@@ -50,7 +50,7 @@ def build_data(store: PriceStore) -> dict:
             "missing": r["missing_since"], "min": min(prices), "max": max(prices),
             "ch24": round((r["price"] / old - 1) * 100, 1) if old else None,
             "atMin": r["price"] <= min(prices) and len(hist) > 1,
-            "hist": [[ts[:16], p] for ts, p in hist][-40:] if len(hist) > 1 else [],   # compacto: miles de productos
+            "hist": _flat_runs([[ts[:16], p] for ts, p in hist])[-40:] if len(hist) > 1 else [],   # compacto
             "pred": predict(hist) if len(hist) >= 4 else None,
             "fake": fake_discount(obs, store) if prod.list_price else None,
         })
@@ -204,6 +204,53 @@ def export_files(data: dict, store: PriceStore, out: Path) -> None:
 
 
 CORE_LIMIT = 2500
+PREFIX_MIN = 50          # un prefijo de URL se abrevia si lo comparten al menos estos productos
+
+
+def _flat_runs(hist: list[list]) -> list[list]:
+    """Quita los puntos del medio de cada tramo con el mismo precio (el gráfico es escalonado: se ve idéntico)."""
+    return [pt for i, pt in enumerate(hist)
+            if i == 0 or i == len(hist) - 1 or not (hist[i - 1][1] == pt[1] == hist[i + 1][1])]
+
+
+def _url_prefixes(values: list[str]) -> list[str]:
+    """Prefijos que comparten muchos links ("https://media.falabella.com/falabellaCL/"), del más largo al más corto."""
+    count: dict[str, int] = {}
+    for v in values:
+        for i, ch in enumerate(v):
+            if ch == "/" and i > 8:
+                count[v[:i + 1]] = count.get(v[:i + 1], 0) + 1
+    return sorted((p for p, n in count.items() if n >= PREFIX_MIN), key=len, reverse=True)
+
+
+def catalog_payload(products: list[dict]) -> dict:
+    """📦 products.json en formato compacto (pesaba > 30 MB y el iPhone se ponía lento al abrir "Todos"):
+    columnas + filas en vez de repetir los nombres de campo en cada producto, links con prefijo común abreviado
+    como [n, resto], fechas al minuto y sin historial/predicción de productos que ya no están en la tienda.
+    La app lo vuelve a armar en ensureFull() (dashboard/index.html)."""
+    cols = list(products[0]) if products else []
+    short = ("url", "image")
+    prefixes = _url_prefixes([p[c] for p in products for c in short if p.get(c)])
+    def shorten(v):
+        if v:
+            for i, pre in enumerate(prefixes):
+                if v.startswith(pre):
+                    return [i, v[len(pre):]]
+        return v
+    rows = []
+    for p in products:
+        p = dict(p)
+        for c in short:
+            p[c] = shorten(p.get(c))
+        for c in ("first", "last"):
+            if p.get(c):
+                p[c] = p[c][:16]
+        if p.get("missing"):
+            p["hist"], p["pred"] = [], None
+        elif p.get("pred"):
+            p["pred"] = {k: v for k, v in p["pred"].items() if v is not None}
+        rows.append([p.get(c) for c in cols])
+    return {"v": 2, "cols": cols, "prefixes": prefixes, "rows": rows}
 
 
 def _mark_gangas(products: list[dict]) -> None:
@@ -276,7 +323,7 @@ def build_site(out: Path = config.SITE_DIR) -> Path:
         export_files(data, store, out / "exports")
     dump = lambda obj: json.dumps(obj, ensure_ascii=False, separators=(",", ":"))   # noqa: E731
     # 📦 catálogo completo aparte (se carga solo al buscar / abrir "Todos"); data.json queda liviano
-    (out / "products.json").write_text(dump(data["products"]), encoding="utf-8")
+    (out / "products.json").write_text(dump(catalog_payload(data["products"])), encoding="utf-8")
     core = dict(data, products=core_products(data), catCounts=_cat_counts(data["products"]), coreOnly=True)
     (out / "data.json").write_text(dump(core), encoding="utf-8")
     for f in TEMPLATE_DIR.iterdir():
