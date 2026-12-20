@@ -1,0 +1,285 @@
+# ============================================================================
+#  🏔️ Radar Outdoor — qué monitorear. Edita este archivo; no hace falta tocar el código.
+# ============================================================================
+#  [[source]]   listado/categoría de una tienda
+#     site       extractor a usar (ver scrapers/__init__.py)
+#     category   ropa · calzado · relojes · camping · mochilas · liofilizados · comida_preparada
+#                "auto" = cada producto se clasifica solo por su nombre (categories.py): para tiendas que
+#                venden de todo en un mismo listado (Doite, Lippi, Andesgear…)
+#     max_pages  páginas a recorrer en el escaneo profundo
+#     fast       true = también en el ciclo rápido (solo página 1); false = solo escaneo profundo
+#     fast_every revisar 1 de cada N ciclos rápidos (reparte la carga)
+#     enabled    false para desactivarla sin borrarla
+#
+#  ⚡ = "trampa de errores": listado ordenado de MENOR a MAYOR precio; un error de precio salta a la página 1.
+#
+#  Verificado dic-2026 desde IPs de GitHub (Actions):
+#     ✅ Falabella, Doite, Lippi, Patagonia, Wildlama, Atakama Outdoor, Gufo (Shopify), Mountain Hardwear (VTEX),
+#        Andesgear y The North Face (Magento), Jumbo y Santa Isabel (JSON-LD)
+#     ❌ Lider / Unimarc  -> PerimeterX / Access Denied a la nube (Lider sirve desde un PC en Chile: node.py)
+#     ❌ Decathlon        -> Cloudflare "Just a moment"
+#     ❌ Columbia, Casio, Suunto, Coros, Haglöfs -> no responden a la nube
+#     ❔ Marmot, Mammut, Torre -> mismo Magento que Andesgear: probar con tools/probe.py antes de activarlas
+# ============================================================================
+
+
+# ============================== 🧥 ROPA, CALZADO Y EQUIPO ===================
+
+[[source]]
+name = "Falabella · Vestuario y calzado outdoor ⚡"
+site = "falabella"
+category = "auto"
+url = "https://www.falabella.com/falabella-cl/collection/outdoor-vestuario-calzado?sortBy=derived.price.search%2Casc"
+max_pages = 1
+
+[[source]]
+name = "Falabella · Vestuario y calzado outdoor"
+site = "falabella"
+category = "auto"
+url = "https://www.falabella.com/falabella-cl/collection/outdoor-vestuario-calzado"
+max_pages = 5
+fast = false
+
+[[source]]
+name = "Falabella · Camping y outdoor ⚡"
+site = "falabella"
+category = "camping"
+url = "https://www.falabella.com/falabella-cl/collection/campoutdoor-accesorios?sortBy=derived.price.search%2Casc"
+max_pages = 1
+fast_every = 2
+
+[[source]]
+name = "Falabella · Mochilas outdoor"
+site = "falabella"
+category = "mochilas"
+url = "https://www.falabella.com/falabella-cl/collection/campoutdoor-mochilas"
+max_pages = 3
+fast = false
+
+[[source]]
+name = "Doite"
+site = "doite"
+category = "auto"
+url = "https://www.doite.cl/collections/all"
+max_pages = 6            # 250 por página (products.json)
+fast_every = 3           # página 1 = lo más nuevo
+
+[[source]]
+name = "Lippi"
+site = "lippi"
+category = "auto"
+url = "https://www.lippioutdoor.com/collections/all"
+max_pages = 6
+fast_every = 3
+fast_offset = 1
+
+[[source]]
+name = "Patagonia"
+site = "patagonia"
+category = "auto"
+url = "https://cl.patagonia.com/collections/all"
+max_pages = 4
+fast_every = 3
+fast_offset = 2
+
+[[source]]
+name = "Wildlama"
+site = "wildlama"
+category = "auto"
+url = "https://www.wildlama.cl/collections/all"
+max_pages = 2
+fast = false
+
+[[source]]
+name = "Atakama Outdoor"
+site = "atakama"
+category = "auto"
+url = "https://www.atakamaoutdoor.cl/collections/all"
+max_pages = 3
+fast = false
+
+[[source]]
+name = "Mountain Hardwear ⚡"
+site = "mountainhardwear"
+category = "auto"
+url = "https://www.mountainhardwear.cl/api/catalog_system/pub/products/search?O=OrderByPriceASC"
+max_pages = 1
+fast_every = 2
+
+[[source]]
+name = "Mountain Hardwear"
+site = "mountainhardwear"
+category = "auto"
+url = "https://www.mountainhardwear.cl/api/catalog_system/pub/products/search"
+max_pages = 8            # 50 por página (API VTEX)
+fast = false
+
+[[source]]
+name = "Andesgear · Hombre ⚡"
+site = "andesgear"
+category = "auto"
+url = "https://www.andesgear.cl/hombre?product_list_order=price&product_list_dir=asc"
+max_pages = 1
+fast_every = 2
+
+[[source]]
+name = "Andesgear · Hombre"
+site = "andesgear"
+category = "auto"
+url = "https://www.andesgear.cl/hombre"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Andesgear · Mujer"
+site = "andesgear"
+category = "auto"
+url = "https://www.andesgear.cl/mujer"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "The North Face · Hombre ⚡"
+site = "thenorthface"
+category = "auto"
+url = "https://www.thenorthface.cl/hombre?product_list_order=price&product_list_dir=asc"
+max_pages = 1
+fast_every = 2
+fast_offset = 1
+
+[[source]]
+name = "The North Face · Hombre"
+site = "thenorthface"
+category = "auto"
+url = "https://www.thenorthface.cl/hombre"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "The North Face · Mujer"
+site = "thenorthface"
+category = "auto"
+url = "https://www.thenorthface.cl/mujer"
+max_pages = 6
+fast = false
+
+
+# ============================== ⌚ RELOJES OUTDOOR ==========================
+
+[[source]]
+name = "Falabella · Garmin ⚡"
+site = "falabella"
+category = "relojes"
+url = "https://www.falabella.com/falabella-cl/brand/GARMIN?sortBy=derived.price.search%2Casc"
+max_pages = 1
+fast_every = 2
+fast_offset = 1
+
+[[source]]
+name = "Falabella · Garmin"
+site = "falabella"
+category = "relojes"
+url = "https://www.falabella.com/falabella-cl/brand/GARMIN"
+max_pages = 3
+fast = false
+
+[[source]]
+name = "Falabella · Relojes Suunto, Coros y G-Shock"
+site = "falabella"
+category = "relojes"
+url = "https://www.falabella.com/falabella-cl/search?Ntt=reloj+suunto+coros+g-shock"
+max_pages = 2
+fast = false
+
+
+# ============================== 🍲 COMIDA LIOFILIZADA =======================
+
+[[source]]
+name = "Gufo (comida de montaña)"
+site = "gufo"
+category = "auto"
+url = "https://www.gufo.cl/collections/all"
+max_pages = 1
+fast = false
+
+[[source]]
+name = "Falabella · Comida liofilizada"
+site = "falabella"
+category = "liofilizados"
+url = "https://www.falabella.com/falabella-cl/search?Ntt=comida+liofilizada"
+max_pages = 2
+fast = false
+
+[[source]]
+name = "Jumbo · Liofilizados"
+site = "jumbo"
+category = "liofilizados"
+url = "https://www.jumbo.cl/busqueda?ft=liofilizado"
+max_pages = 1
+fast = false
+
+
+# ============================== 🥫 COMIDA PREPARADA (Wasil, Wok de Iansa…) ===
+
+[[source]]
+name = "Jumbo · Comidas listas en conserva"
+site = "jumbo"
+category = "comida_preparada"
+url = "https://www.jumbo.cl/despensa/conservas/comidas-listas"
+max_pages = 3            # 40 por página
+fast_every = 3
+
+[[source]]
+name = "Jumbo · Comidas congeladas"
+site = "jumbo"
+category = "comida_preparada"
+url = "https://www.jumbo.cl/lacteos-huevos-y-congelados/comidas-congeladas"
+max_pages = 3
+fast = false
+
+[[source]]
+name = "Jumbo · Wasil"
+site = "jumbo"
+category = "comida_preparada"
+url = "https://www.jumbo.cl/busqueda?ft=wasil"
+max_pages = 1
+fast = false
+
+[[source]]
+name = "Jumbo · Plato Listo Iansa (Wok)"
+site = "jumbo"
+category = "comida_preparada"
+url = "https://www.jumbo.cl/busqueda?ft=plato%20listo"
+max_pages = 1
+fast = false
+
+[[source]]
+name = "Santa Isabel · Comidas listas"
+site = "santaisabel"
+category = "comida_preparada"
+url = "https://www.santaisabel.cl/despensa/conservas/comidas-listas"
+max_pages = 2
+fast = false
+
+[[source]]
+name = "Santa Isabel · Wasil"
+site = "santaisabel"
+category = "comida_preparada"
+url = "https://www.santaisabel.cl/busqueda?ft=wasil"
+max_pages = 1
+fast = false
+
+[[source]]
+name = "Lider · Wasil"
+site = "lider"
+category = "comida_preparada"
+url = "https://super.lider.cl/search?q=wasil"
+max_pages = 1
+enabled = false          # PerimeterX bloquea a la nube: activar solo en un nodo con IP chilena (node.py)
+
+
+# ============================== 🎯 OBJETIVOS (ejemplos) ======================
+#  [[target]]
+#  label = "Garmin Fenix 8 bajo $700.000"
+#  target_price = 700000
+#  keywords = ["fenix 8"]
