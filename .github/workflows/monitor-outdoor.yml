@@ -1,0 +1,67 @@
+# 🏔️ Radar Outdoor en la nube, gratis (repo público). Igual que "monitor" pero con el código de outdoor/:
+# ventanas de ~12 min encadenadas (cada una lanza la siguiente; el cron de 30 min reinicia la cadena si se corta).
+# Publica su sitio en la rama outdoor-site; el radar de tecnología lo copia a gh-pages/outdoor/ al publicar.
+# Interruptor: variable de repo OUTDOOR_ON_ACTIONS = false.
+name: monitor-outdoor
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Duración de la ventana (min)"
+        default: "12"
+
+permissions:
+  contents: write     # publicar en la rama outdoor-site (y en gh-pages/outdoor si el otro radar está pausado)
+  actions: write      # encadenar la siguiente ventana
+
+concurrency:
+  group: monitor-outdoor
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: vars.OUTDOOR_ON_ACTIONS != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: outdoor
+    env:
+      TZ: America/Santiago
+      TZ_NAME: America/Santiago
+      MONITOR_RUNNER: github-actions
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/outdoor
+      # bot propio (un bot de Telegram no puede ser leído por dos monitores a la vez)
+      TELEGRAM_BOT_TOKEN: ${{ secrets.OUTDOOR_TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.OUTDOOR_TELEGRAM_CHAT_ID }}
+      DB_KEY: ${{ secrets.DB_KEY }}         # 🔐 misma clave que el radar de tecnología
+      PRIORITY_JSON: ${{ secrets.OUTDOOR_PRIORITY_JSON }}
+      BROWSER_FALLBACK: "false"
+      PAGES_BRANCH: outdoor-site
+      PAGES_MERGE: ${{ vars.MONITOR_ON_ACTIONS == 'false' && 'true' || 'false' }}   # el otro radar no lo copiará
+      PUBLISH_INTERVAL: "360"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: outdoor/requirements.txt }
+      - run: pip install -r requirements.txt
+
+      - name: Restaurar base de datos
+        run: |
+          mkdir -p data
+          if git fetch -q --depth 1 origin outdoor-site; then
+            python backup.py restore data/prices.db
+          else
+            echo "Sin respaldo previo: se parte de cero"
+          fi
+
+      - name: Ventana de monitoreo
+        run: python main.py --loop --duration "${{ inputs.minutes || '12' }}"
+
+      - name: Encadenar la siguiente ventana
+        if: success()
+        run: gh workflow run monitor-outdoor.yml --ref "${{ github.ref_name }}"

@@ -79,7 +79,8 @@ def model_code(name: str) -> str | None:
     garmin = re.search(r"\b010-\d{5}-\d{2}\b", raw)
     if garmin:
         return garmin.group(0)
-    cands = [t for t in _CODE.findall(raw) if len(t) >= 7 and "-" in t and sum(c.isdigit() for c in t) >= 3]
+    cands = [t for t in _CODE.findall(raw) if len(t) >= 7 and "-" in t and sum(c.isdigit() for c in t) >= 3
+             and not re.fullmatch(r"\d+c-\d+c|\d+-\d+(l|lts|cm|mm|kg|g|personas)?", t)]   # "20c-35c", "10-12"
     return max(cands, key=len) if cands else None
 
 

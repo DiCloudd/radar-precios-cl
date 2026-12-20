@@ -6,12 +6,18 @@ on:
 jobs:
   i:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r outdoor/requirements.txt
-      - run: SOURCES_FILE=tools/_candidates.toml python tools/check_sources.py || true
+      - run: python tools/check_sources.py || true
+        working-directory: outdoor
+        env: { BROWSER_FALLBACK: "false" }
+      - run: |
+          python main.py --deep --dry-run --build-site 2>&1 | tail -40
+          python -c "import json;d=json.load(open('data/site/data.json'));print('keys',list(d)[:30]);print('products',len(d.get('products',[])));print('cats',d.get('categories'));import collections;print(collections.Counter(p['cat'] for p in d.get('products',[])))"
+          ls -la data/site | head -30
         working-directory: outdoor
         env: { BROWSER_FALLBACK: "false" }

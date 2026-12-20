@@ -40,20 +40,30 @@ url = "https://www.falabella.com/falabella-cl/collection/outdoor-vestuario-calza
 max_pages = 5
 fast = false
 
-[[source]]
-name = "Falabella · Camping y outdoor ⚡"
-site = "falabella"
-category = "camping"
-url = "https://www.falabella.com/falabella-cl/collection/campoutdoor-accesorios?sortBy=derived.price.search%2Casc"
-max_pages = 1
-fast_every = 2
+
 
 [[source]]
-name = "Falabella · Mochilas outdoor"
+name = "Falabella · Carpas"
+site = "falabella"
+category = "camping"
+url = "https://www.falabella.com/falabella-cl/search?Ntt=carpa+camping"
+max_pages = 2
+fast_every = 3
+
+[[source]]
+name = "Falabella · Sacos de dormir"
+site = "falabella"
+category = "camping"
+url = "https://www.falabella.com/falabella-cl/search?Ntt=saco+de+dormir"
+max_pages = 2
+fast = false
+
+[[source]]
+name = "Falabella · Mochilas trekking"
 site = "falabella"
 category = "mochilas"
-url = "https://www.falabella.com/falabella-cl/collection/campoutdoor-mochilas"
-max_pages = 3
+url = "https://www.falabella.com/falabella-cl/search?Ntt=mochila+trekking"
+max_pages = 2
 fast = false
 
 [[source]]
@@ -114,13 +124,6 @@ url = "https://www.mountainhardwear.cl/api/catalog_system/pub/products/search"
 max_pages = 8            # 50 por página (API VTEX)
 fast = false
 
-[[source]]
-name = "Andesgear · Hombre ⚡"
-site = "andesgear"
-category = "auto"
-url = "https://www.andesgear.cl/hombre?product_list_order=price&product_list_dir=asc"
-max_pages = 1
-fast_every = 2
 
 [[source]]
 name = "Andesgear · Hombre"
@@ -128,7 +131,7 @@ site = "andesgear"
 category = "auto"
 url = "https://www.andesgear.cl/hombre"
 max_pages = 6
-fast = false
+fast_every = 3           # su orden por precio no sirve (devuelve 1 producto): página 1 cada 3 ciclos
 
 [[source]]
 name = "Andesgear · Mujer"
@@ -153,6 +156,14 @@ site = "thenorthface"
 category = "auto"
 url = "https://www.thenorthface.cl/hombre"
 max_pages = 6
+fast = false
+
+[[source]]
+name = "The North Face · Equipamiento"
+site = "thenorthface"
+category = "auto"
+url = "https://www.thenorthface.cl/equipamiento"
+max_pages = 4
 fast = false
 
 [[source]]
@@ -195,28 +206,22 @@ fast = false
 # ============================== 🍲 COMIDA LIOFILIZADA =======================
 
 [[source]]
+name = "Andesgear · Liofilizados"
+site = "andesgear"
+category = "liofilizados"
+url = "https://www.andesgear.cl/catalogsearch/result/?q=liofilizado"
+max_pages = 1
+fast = false
+
+[[source]]
 name = "Gufo (comida de montaña)"
 site = "gufo"
-category = "auto"
+category = "liofilizados"
 url = "https://www.gufo.cl/collections/all"
 max_pages = 1
 fast = false
 
-[[source]]
-name = "Falabella · Comida liofilizada"
-site = "falabella"
-category = "liofilizados"
-url = "https://www.falabella.com/falabella-cl/search?Ntt=comida+liofilizada"
-max_pages = 2
-fast = false
 
-[[source]]
-name = "Jumbo · Liofilizados"
-site = "jumbo"
-category = "liofilizados"
-url = "https://www.jumbo.cl/busqueda?ft=liofilizado"
-max_pages = 1
-fast = false
 
 
 # ============================== 🥫 COMIDA PREPARADA (Wasil, Wok de Iansa…) ===
