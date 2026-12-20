@@ -1,0 +1,13 @@
+name: inspect-tmp
+on:
+  push:
+    branches: [claude/project-thread-7hwdy8]
+    paths: [".github/workflows/_inspect_tmp.yml", "tools/_inspect_tmp.py"]
+jobs:
+  i:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install httpx==0.28.1
+      - run: python tools/_inspect_tmp.py "https://www.jumbo.cl/despensa/conservas/comidas-listas" "https://www.andesgear.cl/hombre" "https://www.thenorthface.cl/hombre" "https://www.mountainhardwear.cl/api/catalog_system/pub/products/search?_from=0&_to=0" "https://www.andesgear.cl/api/catalog_system/pub/products/search?_from=0&_to=0" "https://www.thenorthface.cl/api/catalog_system/pub/products/search?_from=0&_to=0" "https://www.gufo.cl/collections/all/products.json?limit=3" "https://www.atakamaoutdoor.cl/collections/all/products.json?limit=2" "https://www.jumbo.cl/busqueda?ft=wasil" "https://www.santaisabel.cl/busqueda?ft=wasil"
