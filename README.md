@@ -12,6 +12,9 @@ Monitor 24/7 de **celulares, notebooks, televisores y consolas** en **13 tiendas
 | 📊 Dashboard | GitHub Pages: ofertas, comparador, gráficos, predicción, salud de tiendas, exportación Excel/CSV |
 | ☁️ Hosting | GitHub Actions (ventanas de 12 min cada 15 min, ciclos de ~2 min) + GitHub Pages. Sin tarjeta, sin PC |
 
+> 🏔️ **Nuevo: [Radar Outdoor](outdoor/README.md)** — la misma arquitectura para ropa y equipo outdoor, relojes,
+> camping, comida liofilizada y comida preparada (Wasil, Wok de Iansa). App: https://dicloudd.github.io/radar-precios-cl/outdoor/
+
 ## Arquitectura
 
 ```
