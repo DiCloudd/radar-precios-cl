@@ -1,4 +1,4 @@
-"""Publica el sitio en la rama gh-pages (GitHub Pages, gratis) y restaura la BD desde allí si hace falta.
+"""Publica el sitio outdoor en su rama propia (y de ahí a GitHub Pages, gratis) y restaura la BD si hace falta.
 
 Cada publicación es un único commit huérfano forzado: la rama nunca crece (el historial vive en la BD).
 """
@@ -41,26 +41,64 @@ def _remote() -> tuple[str, dict | None] | None:
     return None
 
 
+def _safe(exc: RuntimeError) -> RuntimeError:
+    """Nunca filtrar el token en logs."""
+    return RuntimeError(str(exc).replace(config.GH_TOKEN, "***") if config.GH_TOKEN else str(exc))
+
+
 def publish(site_dir: Path = config.SITE_DIR) -> bool:
+    """Publica el sitio en su rama propia (outdoor-site, un commit huérfano forzado). El radar de tecnología la copia
+    a gh-pages/outdoor/ en cada una de sus publicaciones; con PAGES_MERGE=true se copia aquí mismo."""
     target = _remote()
     if target is None:
         log.info("Publicación omitida: falta GH_REPO y una credencial (GH_TOKEN o data/deploy_key)")
         return False
     remote, env = target
+    branch = config.PAGES_BRANCH
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "site"
         shutil.copytree(site_dir, work)
-        _git("init", "-q", "-b", "gh-pages", cwd=work)
+        _git("init", "-q", "-b", branch, cwd=work)
         _git("config", "user.name", "price-monitor-bot", cwd=work)
         _git("config", "user.email", "price-monitor-bot@users.noreply.github.com", cwd=work)
         _git("add", "-A", cwd=work)
-        _git("commit", "-q", "-m", f"dashboard ({config.RUNNER_NAME})", cwd=work)
+        _git("commit", "-q", "-m", f"dashboard outdoor ({config.RUNNER_NAME})", cwd=work)
         try:
-            _git("push", "-q", "--force", remote, "gh-pages", cwd=work, env=env)
-        except RuntimeError as exc:   # nunca filtrar el token en logs
-            raise RuntimeError(str(exc).replace(config.GH_TOKEN, "***") if config.GH_TOKEN else str(exc)) from None
-    log.info("Dashboard publicado en GitHub Pages (%s)", config.PUBLIC_SITE_URL or config.GH_REPO)
+            _git("push", "-q", "--force", remote, branch, cwd=work, env=env)
+        except RuntimeError as exc:
+            raise _safe(exc) from None
+    log.info("Sitio outdoor publicado en la rama %s", branch)
+    if config.PAGES_MERGE and branch != "gh-pages":
+        merge_into_pages(site_dir, remote, env)
     return True
+
+
+def merge_into_pages(site_dir: Path, remote: str, env: dict | None) -> None:
+    """Copia el sitio a gh-pages/<PAGES_SUBDIR>/ sin tocar el resto (cuando el radar de tecnología está pausado)."""
+    sub = config.PAGES_SUBDIR or "outdoor"
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp) / "pages"
+        for attempt in range(3):
+            shutil.rmtree(work, ignore_errors=True)
+            try:
+                _git("clone", "-q", "--depth", "1", "-b", "gh-pages", remote, str(work), cwd=Path(tmp), env=env)
+            except RuntimeError as exc:
+                raise _safe(exc) from None
+            shutil.rmtree(work / sub, ignore_errors=True)
+            shutil.copytree(site_dir, work / sub)
+            _git("config", "user.name", "price-monitor-bot", cwd=work)
+            _git("config", "user.email", "price-monitor-bot@users.noreply.github.com", cwd=work)
+            _git("add", "-A", sub, cwd=work)
+            if not _git("status", "--porcelain", cwd=work).strip():
+                return
+            _git("commit", "-q", "-m", f"dashboard outdoor ({config.RUNNER_NAME})", cwd=work)
+            try:
+                _git("push", "-q", remote, "gh-pages", cwd=work, env=env)
+                log.info("Sitio outdoor copiado a gh-pages/%s/", sub)
+                return
+            except RuntimeError as exc:      # alguien publicó entre medio: reintentar sobre lo nuevo
+                log.warning("gh-pages cambió mientras publicaba (intento %d): %s", attempt + 1, _safe(exc))
+        log.warning("No se pudo copiar el sitio outdoor a gh-pages tras 3 intentos")
 
 
 def restore_db_if_missing() -> bool:

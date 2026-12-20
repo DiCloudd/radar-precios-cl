@@ -1,7 +1,7 @@
 {
-  "name": "Radar de Precios",
-  "short_name": "Radar",
-  "description": "Precios de smartphones en tiendas chilenas, alertas y comparador.",
+  "name": "Radar Outdoor",
+  "short_name": "Outdoor",
+  "description": "Precios de ropa y equipo outdoor, relojes y comida de montaña en Chile.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -7,14 +7,14 @@
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Radar">
+<meta name="apple-mobile-web-app-title" content="Outdoor">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0e17" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Radar de Precios</title>
-<meta name="description" content="Monitor de precios de smartphones en tiendas chilenas, actualizado cada pocos minutos.">
+<title>Radar Outdoor</title>
+<meta name="description" content="Monitor de precios de ropa y equipo outdoor, relojes, comida liofilizada y comida preparada en tiendas chilenas.">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -22,17 +22,17 @@
 <style>
 :root{
   --bg:#f6f7fb;--panel:#ffffff;--panel2:#f1f3f9;--text:#141826;--muted:#5f6b85;--line:#e3e7f0;
-  --accent:#4f46e5;--accent2:#7c3aed;--good:#059669;--bad:#dc2626;--warn:#d97706;--gz:#ef4444;
-  --chip:#eef0ff;--shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+  --accent:#15803d;--accent2:#0d9488;--good:#059669;--bad:#dc2626;--warn:#d97706;--gz:#ef4444;
+  --chip:#e9f7ee;--shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0b0e17;--panel:#121725;--panel2:#182033;--text:#e8ecf6;--muted:#8a96b2;--line:#232c42;
-  --accent:#818cf8;--accent2:#a78bfa;--good:#34d399;--bad:#f87171;--warn:#fbbf24;--gz:#f87171;
+  --accent:#4ade80;--accent2:#2dd4bf;--good:#34d399;--bad:#f87171;--warn:#fbbf24;--gz:#f87171;
   --chip:#1d2540;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
 }}
 :root[data-theme="dark"]{
   --bg:#0b0e17;--panel:#121725;--panel2:#182033;--text:#e8ecf6;--muted:#8a96b2;--line:#232c42;
-  --accent:#818cf8;--accent2:#a78bfa;--good:#34d399;--bad:#f87171;--warn:#fbbf24;--gz:#f87171;
+  --accent:#4ade80;--accent2:#2dd4bf;--good:#34d399;--bad:#f87171;--warn:#fbbf24;--gz:#f87171;
   --chip:#1d2540;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
@@ -135,7 +135,7 @@ footer{margin-top:30px;color:var(--muted);font-size:12.5px;text-align:center}
 <body>
 <div class="wrap">
   <header>
-    <div class="logo"><span class="dot" id="dot"></span>📡 Radar de Precios</div>
+    <div class="logo"><span class="dot" id="dot"></span>🏔️ Radar Outdoor</div>
     <span class="pill" id="updated">cargando…</span>
     <span class="pill ev" id="event" hidden></span>
     <div class="spacer"></div>
@@ -368,7 +368,7 @@ function sections() {
     { id: "tarjeta", title: "💳 Con tarjeta de la tienda", desc: "El mayor descuento pagando con CMR, La Polar, Hites…",
       list: live.filter(p => cardOf(p) >= 0.15).sort((a, b) => cardOf(b) - cardOf(a)), empty: "Sin descuentos con tarjeta destacados." },
     { id: "todas", title: "📋 Todas las ofertas", desc: "Todo lo que bajó, está en mínimo o tiene -20 %+ (usa el orden de arriba).",
-      list: sorted(all).filter(p => (p.ch24 ?? 0) < 0 || p.atMin || (p.disc ?? 0) >= 20), empty: "Aún no hay ofertas: el radar necesita algunas horas de historial 📡" },
+      list: sorted(all).filter(p => (p.ch24 ?? 0) < 0 || p.atMin || (p.disc ?? 0) >= 20), empty: "Aún no hay ofertas: el radar necesita algunas horas de historial 🏔️" },
   ];
 }
 

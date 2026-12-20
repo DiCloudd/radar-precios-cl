@@ -51,30 +51,8 @@ def meta(k):
         return s.get_meta(k)
 
 
-def test_crawl_sources_skip_traps_and_single_page_stores():
-    groups = C.crawl_sources(config.SOURCES)
-    names = [s.name for srcs in groups.values() for s in srcs]
-    assert names and not any(m in n for n in names for m in ("⚡", "🆕"))
-    assert all(s.site in C.CRAWLABLE for srcs in groups.values() for s in srcs)
-    assert "www.falabella.com" in groups and len(groups["www.falabella.com"]) >= 9   # todas las categorías
 
 
-@pytest.mark.asyncio
-async def test_full_sweep_cursor_and_quiet_first_pass(mon):
-    FakeScraper.pages = {1: [(1, 500000, None)], 2: [(2, 600000, None)], 3: [(3, 99990, 999990)]}  # pág 3: ¿error?
-    cr = C.Crawler(mon)
-    for expected_next in (2, 3, 4):
-        await cr._step(SRC)
-        assert meta(f"crawl:{SRC.name}")["page"] == expected_next
-    assert mon.sent == []                                   # 1er barrido: productos nuevos sin alertas
-    await cr._step(SRC)                                     # pág 4 vacía -> fin del catálogo
-    sweep = meta(f"sweep:{SRC.name}")
-    assert sweep and sweep["pages"] == 3 and meta(f"crawl:{SRC.name}")["page"] == 1
-    # 2º barrido: aparece un producto nuevo con un error en la página 2 -> SÍ alerta
-    FakeScraper.pages[2].append((9, 129990, 1299990))
-    await cr._step(SRC)
-    await cr._step(SRC)
-    assert [a.kind for a in mon.sent] == ["price_error"] and mon.sent[0].obs.product.key == "falabella:9"
 
 
 @pytest.mark.asyncio

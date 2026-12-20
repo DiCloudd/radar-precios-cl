@@ -45,8 +45,9 @@ black white blue green gray grey silver gold pink navy charcoal red orange yello
 SIZES = set("xxs xs s m l xl xxl xxxl 2xl 3xl 4xl talla tallas unica u std".split())
 NOISE = set("""
 de del la el los las y con para en un una al por sin nuevo nueva original oferta envio gratis pack unidad unidades
-color modelo marca outdoor
+color modelo marca outdoor drenado neto chile oficial
 """.split())
+USED = re.compile(r"\busad[oa]\b|reacondicionad|segunda mano|worn wear|seminuev", re.I)
 _WEIGHT = re.compile(r"(\d+(?:[.,]\d+)?)\s*(kg|kilos?|grs?|gramos|g|ml|cc|lts?|litros|l)\b")
 
 
@@ -83,9 +84,10 @@ def model_code(name: str) -> str | None:
 
 
 def brand_of(name: str, brand: str | None = None) -> str:
-    b = re.sub(r"[^a-z0-9]", "", _ascii((brand or "").lower()))
+    clean = re.sub(r"\s+(chile|cl|oficial|store|tienda)\b.*$", "", _ascii((brand or "").lower())).strip()
+    b = re.sub(r"[^a-z0-9]", "", clean)
     if b:
-        return BRANDS.get(b, _ascii(brand.lower()).strip())
+        return BRANDS.get(b, clean)
     raw = _norm(name)
     return next((BRANDS[t] for t in raw.split() if t in BRANDS), "")
 
@@ -101,20 +103,21 @@ def _norm(name: str) -> str:
 
 def group_key(name: str, brand: str | None = None, category: str = "ropa") -> str:
     code = model_code(name)
+    used = bool(USED.search(_ascii(name or "")))
     if code:
-        return code                                       # el código ya es único; la marca varía entre tiendas
+        return code + (" usado" if used else "")          # el código ya es único; la marca varía entre tiendas
     b = brand_of(name, brand)
     weight = _weight(_ascii(name or "").lower())
     raw = _WEIGHT.sub(" ", _norm(name))
     raw = re.sub(r"\btalla\s+\w+", " ", raw)
-    bkey = re.sub(r"[^a-z0-9]", "", b)
+    bwords = set(_norm(b).split()) | {re.sub(r"[^a-z0-9]", "", b)}
     tokens = [t for t in raw.split()
-              if t not in COLORS and t not in SIZES and t not in NOISE and t != bkey and BRANDS.get(t) != b
-              and not (t.isdigit() and len(t) > 4)]
+              if t not in COLORS and t not in SIZES and t not in NOISE and t not in bwords and BRANDS.get(t) != b
+              and not USED.search(t) and not (t.isdigit() and len(t) > 4)]
     tokens = sorted(dict.fromkeys(tokens))[:8]
-    if len(tokens) < 2 or not b:
+    if not b or not tokens or (len(tokens) < 2 and not weight):
         return f"{category}: " + " ".join(tokens)          # sin marca reconocible -> no comparable entre tiendas
-    return " ".join(p for p in [b, *tokens, weight or ""] if p).strip()
+    return " ".join(p for p in [b, *tokens, weight or "", "usado" if used else ""] if p).strip()
 
 
 def comparable(key: str | None) -> bool:
@@ -122,4 +125,4 @@ def comparable(key: str | None) -> bool:
     o identificados por código del fabricante."""
     if not key or ":" in key:
         return False
-    return len(key.split()) >= 3 or bool(model_code(key))
+    return len(key.split()) >= 3 or bool(model_code(key)) or bool(re.search(r"\d+(g|ml)$", key))

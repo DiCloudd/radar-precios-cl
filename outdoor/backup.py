@@ -4,7 +4,7 @@ El respaldo vive en la rama pública gh-pages, así que se CIFRA (Fernet/AES) co
 GitHub Secrets: contiene tus objetivos, productos vigilados y el chat de Telegram. Sin DB_KEY (uso local) se
 guarda sin cifrar, como antes.
 
-    python backup.py restore data/prices.db        # desde la rama gh-pages (lo usan los workflows)
+    python backup.py restore data/prices.db        # desde la rama outdoor-site (lo usan los workflows)
 """
 from __future__ import annotations
 
@@ -16,6 +16,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+import config
 
 ENC_NAME, PLAIN_NAME = "prices.db.enc", "prices.db.gz"
 
@@ -65,13 +67,13 @@ def decode(blob: bytes, encrypted: bool) -> bytes:
 
 
 def _git_show(path: str) -> bytes | None:
-    r = subprocess.run(["git", "show", f"origin/gh-pages:{path}"], capture_output=True)
+    r = subprocess.run(["git", "show", f"origin/{config.PAGES_BRANCH}:{path}"], capture_output=True)
     return r.stdout if r.returncode == 0 and r.stdout else None
 
 
 def restore_from_git(dest: Path) -> str:
     """Restaura desde la rama gh-pages: primero el cifrado; si no existe, el antiguo sin cifrar (migración)."""
-    subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", "gh-pages"], capture_output=True)
+    subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", config.PAGES_BRANCH], capture_output=True)
     for name, enc in ((ENC_NAME, True), (PLAIN_NAME, False)):
         blob = _git_show(f"data/{name}")
         if blob:

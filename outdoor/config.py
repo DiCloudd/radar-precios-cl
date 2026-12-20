@@ -96,6 +96,12 @@ USER_AGENT = os.getenv(
 GH_TOKEN = os.getenv("GH_TOKEN", "").strip()
 GH_REPO = os.getenv("GH_REPO", "").strip()            # usuario/repositorio
 PUBLIC_SITE_URL = os.getenv("PUBLIC_SITE_URL", "").strip().rstrip("/")
+# 🏔️ Radar Outdoor vive en el MISMO repo que el radar de tecnología: publica su sitio en su propia rama
+# (outdoor-site) y el radar de tecnología lo copia a gh-pages/outdoor/ en cada publicación (cero builds extra
+# de Pages). Si el radar de tecnología está pausado, PAGES_MERGE=true lo copia a gh-pages directamente.
+PAGES_BRANCH = os.getenv("PAGES_BRANCH", "outdoor-site").strip()
+PAGES_SUBDIR = os.getenv("PAGES_SUBDIR", "outdoor").strip().strip("/")
+PAGES_MERGE = _bool("PAGES_MERGE", False)
 RUNNER_NAME = os.getenv("MONITOR_RUNNER", "local")   # (RUNNER_NAME a secas lo pisa GitHub Actions)
 
 
@@ -166,7 +172,7 @@ if NODE_MODE:
     SOURCES = [s for s in SOURCES if s.site in NODE_SITES]
 
 CATEGORY_LABELS = {"auto": "🏔️ Varios (se clasifica solo)", "ropa": "🧥 Ropa outdoor", "calzado": "🥾 Calzado outdoor", "relojes": "⌚ Relojes outdoor",
-                   "camping": "⛺ Camping y accesorios", "mochilas": "🎒 Mochilas", "liofilizados": "🍲 Comida liofilizada",
+                   "camping": "⛺ Camping y accesorios", "mochilas": "🎒 Mochilas", "liofilizados": "🍲 Liofilizados y comida de montaña",
                    "comida_preparada": "🥫 Comida preparada"}
 # 🥫 categorías de comida: precios bajos -> sus alertas usan umbrales relativos (ver analysis.min_saving)
 FOOD_CATEGORIES = {"liofilizados", "comida_preparada"}

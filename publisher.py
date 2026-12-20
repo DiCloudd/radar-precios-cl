@@ -5,6 +5,7 @@ Cada publicación es un único commit huérfano forzado: la rama nunca crece (el
 from __future__ import annotations
 
 import logging
+import os
 import shutil
 import subprocess
 import tempfile
@@ -41,6 +42,22 @@ def _remote() -> tuple[str, dict | None] | None:
     return None
 
 
+# 🏔️ Otros sitios del mismo repo (Radar Outdoor) que viven en su propia rama: se copian a gh-pages/<carpeta>/ en cada
+# publicación, así el force-push no los borra y no se gastan builds extra de Pages. "carpeta=rama,carpeta2=rama2"
+EXTRA_SITES = dict(x.split("=", 1) for x in os.getenv("PAGES_EXTRA_SITES", "outdoor=outdoor-site").split(",") if "=" in x)
+
+
+def _include_extra_sites(work: Path, remote: str, env: dict | None, tmp: Path) -> None:
+    for folder, branch in EXTRA_SITES.items():
+        dest = tmp / f"extra-{folder}"
+        try:
+            _git("clone", "-q", "--depth", "1", "-b", branch.strip(), remote, str(dest), cwd=tmp, env=env)
+        except RuntimeError:
+            continue                                   # la rama aún no existe (o no hay acceso): nada que copiar
+        shutil.rmtree(dest / ".git", ignore_errors=True)
+        shutil.copytree(dest, work / folder.strip(), dirs_exist_ok=True)
+
+
 def publish(site_dir: Path = config.SITE_DIR) -> bool:
     target = _remote()
     if target is None:
@@ -50,6 +67,7 @@ def publish(site_dir: Path = config.SITE_DIR) -> bool:
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "site"
         shutil.copytree(site_dir, work)
+        _include_extra_sites(work, remote, env, Path(tmp))
         _git("init", "-q", "-b", "gh-pages", cwd=work)
         _git("config", "user.name", "price-monitor-bot", cwd=work)
         _git("config", "user.email", "price-monitor-bot@users.noreply.github.com", cwd=work)

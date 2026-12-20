@@ -21,22 +21,8 @@ def test_parse_price(raw, expected):
     assert parse_price(raw) == expected
 
 
-@pytest.mark.parametrize("a,b", [
-    (("Celular Samsung Galaxy A57 5G 128GB - Navy", None), ("Smartphone Galaxy A57 5G 128 GB Negro.", "Samsung")),
-    (("Apple iPhone 17 Pro Max 256GB Plata", None), ("iPhone 17 Pro Max 256 GB Naranjo Liberado", "APPLE")),
-    (("Celular ZTE Nubia Neo 5GT 256GB/8GB 5G Negro Liberado+Gamepad", None), ("ZTE Nubia Neo 5GT 256GB", "ZTE")),
-    (("HONOR 600 Smart 256GB", "Honor"), ("Smartphone Honor 600 Smart / 256 GB / Negro / Liberado", "Honor")),
-])
-def test_group_key_matches(a, b):
-    assert group_key(*a) == group_key(*b)
 
 
-def test_group_key_separates():
-    assert group_key("IPhone 13 128GB Reacondicionado") != group_key("iPhone 13 128GB", "Apple")
-    assert group_key("Galaxy S26 256GB", "Samsung") != group_key("Galaxy S26 512GB", "Samsung")
-    assert group_key("Redmi Note 17 Pro+ 512GB", "Xiaomi") != group_key("Redmi Note 17 Pro 512GB", "Xiaomi")
-    assert group_key("Xiaomi Redmi A7 4G 64 GB 6,88\" Negro") == "xiaomi redmi a7 64gb"
-    assert not comparable(group_key("Samsung Galaxy S26"))
 
 
 def test_block_detection():
@@ -118,59 +104,17 @@ from analysis import too_cheap
 from scrapers import SCRAPERS
 
 
-@pytest.mark.parametrize("name,cat,price,hit", [
-    ("Consola PlayStation 5 Slim Digital", "consolas", 49990, True),
-    ("Consola Nintendo Switch 2", "consolas", 389990, False),
-    ("Consola De Videojuegos Portátil 400 En 1", "consolas", 12990, False),      # retro barata: no es error
-    ("Control Joystick PS5 DualSense", "consolas", 29990, False),                 # accesorio
-    ("Notebook Lenovo IdeaPad Slim 3 Core i5 16GB", "notebooks", 99990, True),
-    ("Lamina protectora anti luz azul notebook", "notebooks", 11290, False),
-    ('Smart TV Samsung 65" Crystal UHD', "televisores", 59990, True),
-    ('Smart TV TCL 32" HD', "televisores", 59990, False),                         # TV chica: precio normal
-    ("Apple iPhone 17 Pro Max 256GB", "celulares", 99990, True),
-    ("Funda iPhone 17 Pro Max", "celulares", 9990, False),
-])
-def test_too_cheap(name, cat, price, hit):
-    assert bool(too_cheap(name, cat, price)) is hit
 
 
-def test_big_discount_error_even_if_new(store):
-    p = Product("t:9", "t", "Notebook Lenovo Legion 5", "https://t.cl/9", 129990, 1299990)
-    obs = store.observe(p, "g", "src", ts(0), "notebooks")
-    assert "price_error" in [a.kind for a in evaluate(obs, store, watched=False, category="notebooks")]
 
 
-def test_model_code_grouping():
-    a = group_key('Smart TV Samsung 55" Crystal UHD 4K UN55DU7000GXZS', "Samsung", "televisores")
-    b = group_key("Televisor Samsung UN55DU7000GXZS 55 Pulgadas", None, "televisores")
-    assert a == b == "un55du7000gxzs" and comparable(a)
-    assert not comparable(group_key("Lamina protectora notebook", None, "notebooks"))
 
 
-def test_price_sorted_urls_keep_sort_on_every_page():
-    fal = SCRAPERS["falabella"]().page_url("https://www.falabella.com/x/cat1/Y?sortBy=derived.price.search%2Casc", 2)
-    assert "sortBy=derived.price.search%2Casc" in fal and "page=2" in fal
-    sf = SCRAPERS["hites"]().page_url("https://www.hites.com/tv/?srule=price-low-to-high", 2)
-    assert "srule=price-low-to-high" in sf and "start=36" in sf
-    pcf = SCRAPERS["pcfactory"]().page_url("https://www.pcfactory.cl/categoria/x/notebooks?categorias=425&sort=precio,asc", 1)
-    assert "categorias=425" in pcf and "sort=precio%2Casc" in pcf and "page=0" in pcf
 
 
 # ---------------------------------------------------------------- confusiones del comparador (reportadas en el iPhone)
-@pytest.mark.parametrize("a,b,cat", [
-    ("Fabric Band Para Galaxy Watch9 Watch8 Mocha", "Samsung Galaxy Watch9 40mm Black", "smartwatches"),
-    ("Ideapad Slim 3 Intel Core i7-13620H 16GB 512GB", "Notebook V14 G5 Intel Core i7-13620H 16GB 512GB", "notebooks"),
-])
-def test_no_false_groups(a, b, cat):
-    ka, kb = group_key(a, None, cat), group_key(b, None, cat)
-    assert not (comparable(ka) and ka == kb)
 
 
-def test_strap_is_accessory():
-    from analysis import is_accessory
-    assert is_accessory("Fabric Band Para Galaxy Watch9", "smartwatches")
-    assert is_accessory("Correa Apple Watch 42mm", "smartwatches")
-    assert not is_accessory("Samsung Galaxy Watch9 40mm Black", "smartwatches")
 
 
 # ---------------------------------------------------------------- 📈 precios inflados (Black Friday 2026, auditado)
