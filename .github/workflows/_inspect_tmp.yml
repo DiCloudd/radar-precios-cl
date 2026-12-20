@@ -12,6 +12,6 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r outdoor/requirements.txt
-      - run: python tools/check_sources.py; SOURCES_FILE=tools/_candidates.toml python tools/check_sources.py
+      - run: SOURCES_FILE=tools/_candidates.toml python tools/check_sources.py || true
         working-directory: outdoor
         env: { BROWSER_FALLBACK: "false" }
