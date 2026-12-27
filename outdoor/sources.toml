@@ -179,7 +179,7 @@ fast = false
 
 # ============================== 🏔️ MÁS TIENDAS OUTDOOR (dic-2026) =========
 #  Shopify: Volkánica, Gnomo, Kano, Discovery, Stanley, Salomon, Kühl, Merrell, Lukout
-#  Jumpseller: Ruta Outdoor · WooCommerce: Teppa
+#  Jumpseller: Ruta Outdoor (15 por página) · WooCommerce: Teppa
 #  Marmot y Mammut: mismo servidor que Andesgear/TNF, que responde 503 si se le pide más; Andesgear ya vende ambas
 #  marcas, así que no se agregan aparte (sus extractores quedan listos: site = "marmot" / "mammut").
 
@@ -260,7 +260,7 @@ name = "Ruta Outdoor · Vestuario hombre"
 site = "rutaoutdoor"
 category = "auto"
 url = "https://rutaoutdoor.cl/vestuario-hombre"
-max_pages = 3
+max_pages = 6
 fast = false
 
 [[source]]
@@ -268,7 +268,7 @@ name = "Ruta Outdoor · Vestuario mujer"
 site = "rutaoutdoor"
 category = "auto"
 url = "https://rutaoutdoor.cl/vestuario-mujer"
-max_pages = 3
+max_pages = 6
 fast = false
 
 [[source]]
@@ -276,7 +276,7 @@ name = "Ruta Outdoor · Calzado hombre"
 site = "rutaoutdoor"
 category = "auto"
 url = "https://rutaoutdoor.cl/calzado-hombre"
-max_pages = 3
+max_pages = 6
 fast = false
 
 [[source]]
@@ -284,7 +284,7 @@ name = "Ruta Outdoor · Calzado mujer"
 site = "rutaoutdoor"
 category = "auto"
 url = "https://rutaoutdoor.cl/calzado-mujer"
-max_pages = 3
+max_pages = 6
 fast = false
 
 [[source]]
@@ -292,7 +292,7 @@ name = "Ruta Outdoor · Mochilas y bolsos"
 site = "rutaoutdoor"
 category = "auto"
 url = "https://rutaoutdoor.cl/mochilas-y-bolsos"
-max_pages = 3
+max_pages = 6
 fast = false
 
 [[source]]
@@ -300,7 +300,7 @@ name = "Ruta Outdoor · Carpas"
 site = "rutaoutdoor"
 category = "auto"
 url = "https://rutaoutdoor.cl/carpas"
-max_pages = 3
+max_pages = 6
 fast = false
 
 [[source]]
@@ -308,7 +308,7 @@ name = "Ruta Outdoor · Sacos de dormir"
 site = "rutaoutdoor"
 category = "auto"
 url = "https://rutaoutdoor.cl/sacos-de-dormir"
-max_pages = 3
+max_pages = 6
 fast = false
 
 [[source]]
@@ -316,7 +316,7 @@ name = "Ruta Outdoor · Cocina"
 site = "rutaoutdoor"
 category = "auto"
 url = "https://rutaoutdoor.cl/cocina"
-max_pages = 3
+max_pages = 6
 fast = false
 
 [[source]]
@@ -324,7 +324,7 @@ name = "Ruta Outdoor · Iluminacion"
 site = "rutaoutdoor"
 category = "auto"
 url = "https://rutaoutdoor.cl/iluminacion"
-max_pages = 3
+max_pages = 6
 fast = false
 
 [[source]]
@@ -332,7 +332,7 @@ name = "Ruta Outdoor · Material escalada"
 site = "rutaoutdoor"
 category = "auto"
 url = "https://rutaoutdoor.cl/material-escalada"
-max_pages = 3
+max_pages = 6
 fast = false
 
 [[source]]
@@ -340,7 +340,7 @@ name = "Ruta Outdoor · Electronica outdoor"
 site = "rutaoutdoor"
 category = "auto"
 url = "https://rutaoutdoor.cl/electronica-outdoor"
-max_pages = 3
+max_pages = 6
 fast = false
 
 [[source]]

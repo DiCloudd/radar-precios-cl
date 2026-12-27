@@ -150,13 +150,16 @@ def test_accessory_only_by_title_start():
 
 # ---------------------------------------------------------------- 🏆 salón de la fama + 🤡 ranking + 🖼️ foto
 def test_dashboard_hall_and_ranking(db):
+    from datetime import datetime, timedelta
     from dashboard import build_data
+    day = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")   # fechas recientes: con 30+ días el descuento
+    #                                                                   cuenta como "permanente" y cambia el índice
     with PriceStore(db) as s:
-        s.observe(Product("a:1", "abc", "TV 55", "https://a.cl/1", 300000, 600000), "g", "src", "2026-11-21T09:00:00", "televisores")
-        s.observe(Product("a:2", "abc", "TV 65", "https://a.cl/2", 500000), "g2", "src", "2026-11-21T09:00:00", "televisores")
+        s.observe(Product("a:1", "abc", "TV 55", "https://a.cl/1", 300000, 600000), "g", "src", f"{day}T09:00:00", "televisores")
+        s.observe(Product("a:2", "abc", "TV 65", "https://a.cl/2", 500000), "g2", "src", f"{day}T09:00:00", "televisores")
         eid = s.add_error(Product("a:1", "abc", "TV 55", "https://a.cl/1", 30000), "price_error", 600000,
-                          "2026-11-21T10:00:00", "confirmed", "ok", "televisores")
-        s.close_error(eid, "corregido", 600000, "2026-11-21T10:07:00", 7)
+                          f"{day}T10:00:00", "confirmed", "ok", "televisores")
+        s.close_error(eid, "corregido", 600000, f"{day}T10:07:00", 7)
         s.commit()
         d = build_data(s)
     assert d["hall"]["count"] == 1 and d["hall"]["confirmed"] == 1 and d["hall"]["median_minutes"] == 7

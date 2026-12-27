@@ -22,7 +22,9 @@ RULES: list[tuple[str, re.Pattern]] = [
     ("camping", re.compile(r"\bcarpas?\b|saco de dormir|\bsacos?\b|colchon|colchoneta|aislante|cocinilla|anafe|"
                            r"hornillo|linterna|\bfrontal\b|baston|botella|termo|\bollas?\b|camping|\bsilla\b|hamaca|"
                            r"navaja|cuchillo|multiherramienta|filtro de agua|cartucho|\bgas\b|toldo|almohada|"
-                           r"hidratacion|cantimplora|mosqueton|\barnes\b|\bcasco\b|piolet|crampon", re.I)),
+                           r"hidratacion|cantimplora|mosqueton|\barnes\b|\bcasco\b|piolet|crampon|anticaid|descendedor|"
+                           r"asegurador|\bcuerdas?\b|cintas? express|pie de gato|magnesio|tetera|cubiertos|"
+                           r"vestibulo|\bestacas?\b|panel solar|inreach|\bgps\b", re.I)),
 ]
 DEFAULT = "ropa"
 # café o fruta liofilizada del supermercado: no es comida de montaña
