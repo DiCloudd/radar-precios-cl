@@ -115,3 +115,34 @@ def test_food_and_accessory_rules():
     assert too_cheap("Garmin Fenix 8 AMOLED 51mm", "relojes", 49_990)
     assert not too_cheap("Garmin Fenix 8 AMOLED 51mm", "relojes", 799_990)
     assert not too_cheap("Wasil Charquicán 380g", "comida_preparada", 990)    # comida barata no es error
+
+
+JUMPSELLER = """<div class="product-block"><img src="https://images.jumpseller.com/store/a.jpg">
+<span class="product-block__brand check-empty">LA SPORTIVA</span> </div> <h2 class="product-block__title">
+<a href="/zapato-ultra-raptor-ii-mid-gtx-mujer-everglade" class="product-block__name" title="Ir a X">Zapato Trekking Ultra Raptor II Mid GTX Mujer La Sportiva</a> </h2>
+<div class="product-block__pricing"><div class="product-block__price-wrapper"><div class="product-block__price"> $169.900 </div>
+<div class="product-block__price product-block__price--old"> $199.900 </div></div></div>
+<a href="/calzado?page=3">3</a>"""
+
+WOO = json.dumps([{"id": 18544, "name": "Cocinilla Fire Maple FMS-103", "permalink": "https://teppaoutdoor.cl/producto/cocinilla/",
+                   "prices": {"price": "18990", "regular_price": "21990", "currency_minor_unit": 0},
+                   "is_in_stock": True, "images": [{"src": "https://teppaoutdoor.cl/i.jpg"}],
+                   "categories": [{"name": "Cocina"}]}])
+
+
+def test_jumpseller_ruta_outdoor():
+    from scrapers.outdoor import RutaOutdoorScraper
+    res = RutaOutdoorScraper().parse(JUMPSELLER, "https://rutaoutdoor.cl/calzado-mujer")
+    p, = res.products
+    assert p.key == "rutaoutdoor:zapato-ultra-raptor-ii-mid-gtx-mujer-everglade"
+    assert p.price == 169900 and p.list_price == 199900 and p.brand == "La Sportiva" and res.total_pages == 3
+    assert RutaOutdoorScraper().page_url("https://rutaoutdoor.cl/carpas", 2).endswith("page=2")
+
+
+def test_woocommerce_teppa():
+    from scrapers.outdoor import TeppaScraper
+    assert TeppaScraper().page_url("https://teppaoutdoor.cl/", 2) == \
+        "https://teppaoutdoor.cl/wp-json/wc/store/products?per_page=100&page=2"
+    p, = TeppaScraper().parse(WOO, "x").products
+    assert p.key == "teppa:18544" and p.price == 18990 and p.list_price == 21990
+    assert p.in_stock is True and p.store_category == "Cocina"

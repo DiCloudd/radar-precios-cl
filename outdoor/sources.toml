@@ -19,7 +19,7 @@
 #     ❌ Lider / Unimarc  -> PerimeterX / Access Denied a la nube (Lider sirve desde un PC en Chile: node.py)
 #     ❌ Decathlon        -> Cloudflare "Just a moment"
 #     ❌ Columbia, Casio, Suunto, Coros, Haglöfs -> no responden a la nube
-#     ✅ (dic-27) Volkánica, Gnomo, Kano, Discovery, Stanley, Salomon, Kühl, Merrell, Lukout, Marmot, Mammut,
+#     ✅ (dic-27) Volkánica, Gnomo, Kano, Discovery, Stanley, Salomon, Kühl, Merrell, Lukout,
 #        Ruta Outdoor (Jumpseller), Teppa (WooCommerce)
 #     ❌ La Cumbre -> robots.txt prohíbe los listados · Torre -> ya no vende outdoor (artículos escolares)
 # ============================================================================
@@ -179,7 +179,9 @@ fast = false
 
 # ============================== 🏔️ MÁS TIENDAS OUTDOOR (dic-2026) =========
 #  Shopify: Volkánica, Gnomo, Kano, Discovery, Stanley, Salomon, Kühl, Merrell, Lukout
-#  Magento: Marmot, Mammut · Jumpseller: Ruta Outdoor · WooCommerce: Teppa
+#  Jumpseller: Ruta Outdoor · WooCommerce: Teppa
+#  Marmot y Mammut: mismo servidor que Andesgear/TNF, que responde 503 si se le pide más; Andesgear ya vende ambas
+#  marcas, así que no se agregan aparte (sus extractores quedan listos: site = "marmot" / "mammut").
 
 [[source]]
 name = "Volkánica"
@@ -251,38 +253,6 @@ site = "lukout"
 category = "auto"
 url = "https://lukout.cl/collections/all"
 max_pages = 1
-fast = false
-
-[[source]]
-name = "Marmot · Hombre"
-site = "marmot"
-category = "auto"
-url = "https://www.marmot.cl/hombre"
-max_pages = 4
-fast = false
-
-[[source]]
-name = "Mammut · Hombre"
-site = "mammut"
-category = "auto"
-url = "https://www.mammut.cl/hombre"
-max_pages = 4
-fast = false
-
-[[source]]
-name = "Marmot · Mujer"
-site = "marmot"
-category = "auto"
-url = "https://www.marmot.cl/mujer"
-max_pages = 4
-fast = false
-
-[[source]]
-name = "Mammut · Mujer"
-site = "mammut"
-category = "auto"
-url = "https://www.mammut.cl/mujer"
-max_pages = 4
 fast = false
 
 [[source]]
