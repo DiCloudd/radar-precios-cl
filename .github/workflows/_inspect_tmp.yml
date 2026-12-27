@@ -1,0 +1,18 @@
+name: inspect-tmp
+on:
+  push:
+    branches: [claude/project-thread-7hwdy8]
+    paths: [".github/workflows/_inspect_tmp.yml", "outdoor/**"]
+jobs:
+  i:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: outdoor } }
+    env: { BROWSER_FALLBACK: "false" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: SOURCES_FILE=tools/_candidates.toml python tools/check_sources.py || true
+      - run: python tools/_inspect_tmp.py "https://teppaoutdoor.cl/tienda/" "https://teppaoutdoor.cl/wp-json/wc/store/products?per_page=2" "https://www.lacumbreonline.cl/montanismo-escalada.html" "https://lasportiva.cl/" "https://www.torre.cl/" || true

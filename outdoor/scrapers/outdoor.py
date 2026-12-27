@@ -52,6 +52,42 @@ class WildlamaScraper(ShopifyStore):
     site, label, brand = "wildlama", "Wildlama", "Wildlama"
 
 
+class VolkanicaScraper(ShopifyStore):
+    site, label = "volkanica", "Volkánica"
+
+
+class GnomoScraper(ShopifyStore):
+    site, label, brand = "gnomo", "Gnomo", "Gnomo"
+
+
+class KanoScraper(ShopifyStore):
+    site, label = "kano", "Kano Chile"
+
+
+class DiscoveryScraper(ShopifyStore):
+    site, label = "discovery", "Discovery Store"
+
+
+class StanleyScraper(ShopifyStore):
+    site, label, brand = "stanley", "Stanley", "Stanley"
+
+
+class SalomonScraper(ShopifyStore):
+    site, label, brand = "salomon", "Salomon", "Salomon"
+
+
+class KuhlScraper(ShopifyStore):
+    site, label, brand = "kuhl", "Kühl", "Kühl"
+
+
+class MerrellScraper(ShopifyStore):
+    site, label, brand = "merrell", "Merrell", "Merrell"
+
+
+class LukoutScraper(ShopifyStore):
+    site, label = "lukout", "Lukout"
+
+
 class AtakamaScraper(ShopifyStore):
     site, label = "atakama", "Atakama Outdoor"
 
@@ -137,6 +173,22 @@ class AndesgearScraper(MagentoStore):
 
 class TheNorthFaceScraper(MagentoStore):
     site, label, brand = "thenorthface", "The North Face", "The North Face"
+
+
+class RutaOutdoorScraper(MagentoStore):
+    site, label = "rutaoutdoor", "Ruta Outdoor"
+
+
+class MarmotScraper(MagentoStore):
+    site, label, brand = "marmot", "Marmot", "Marmot"
+
+
+class MammutScraper(MagentoStore):
+    site, label, brand = "mammut", "Mammut", "Mammut"
+
+
+class LaCumbreScraper(MagentoStore):
+    site, label = "lacumbre", "La Cumbre"
 
 
 # ---------------------------------------------------------------- Cencosud (Jumbo, Santa Isabel)
