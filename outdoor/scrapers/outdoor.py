@@ -16,7 +16,7 @@ import re
 from models import PageResult, Product
 from utils import absolute, json_ld_nodes, ld_in_stock, ld_item_list, ld_offer_prices, parse_price, with_query
 
-from .base import Scraper
+from .base import FetchContext, Scraper
 from .platforms import MotorolaScraper, MulticentroScraper, _rebrand
 
 
@@ -31,7 +31,8 @@ class ShopifyStore(MulticentroScraper):
                  for p in (json.loads(text) or {}).get("products") or []}
         for p in res.products:
             p.store_category = types.get(p.key) or None
-            if self.brand and (not p.brand or p.brand.lower() in {self.label.lower(), self.site}):
+            vendor = (p.brand or "").lower().replace(" ", "")
+            if self.brand and (not vendor or vendor.startswith(self.site) or vendor == self.label.lower()):
                 p.brand = self.brand
         return res
 
@@ -187,8 +188,49 @@ class MammutScraper(MagentoStore):
     site, label, brand = "mammut", "Mammut", "Mammut"
 
 
-class LaCumbreScraper(MagentoStore):
-    site, label = "lacumbre", "La Cumbre"
+# ---------------------------------------------------------------- WooCommerce
+class WooStore(Scraper):
+    """API pública de la tienda (Store API): /wp-json/wc/store/products?per_page=100&page=N.
+    URL de la fuente = raíz de la tienda (opcional: ?category=<id> para una categoría)."""
+    PAGE = 100
+
+    def page_url(self, base_url: str, n: int) -> str | None:
+        root, _, query = base_url.partition("?")
+        return f"{root.rstrip('/')}/wp-json/wc/store/products?per_page={self.PAGE}&page={n}" + (f"&{query}" if query else "")
+
+    async def fetch(self, ctx: FetchContext, url: str) -> PageResult:
+        data = await ctx.http.get(url, accept="application/json", as_json=True)
+        return self.parse(json.dumps(data), url)
+
+    def parse(self, text: str, url: str) -> PageResult:
+        out = []
+        for p in json.loads(text) or []:
+            pr = p.get("prices") or {}
+            unit = int(pr.get("currency_minor_unit") or 0)
+            def money(v):
+                n = parse_price(v)
+                return n // (10 ** unit) if n and unit else n
+            price, regular = money(pr.get("price")), money(pr.get("regular_price"))
+            if not price or not p.get("id"):
+                continue
+            imgs = p.get("images") or [{}]
+            cats = [c.get("name") for c in p.get("categories") or [] if c.get("name")]
+            brands = [b.get("name") for b in p.get("brands") or [] if isinstance(b, dict) and b.get("name")]
+            name = html.unescape(p.get("name") or "").strip()
+            out.append(Product(
+                f"{self.site}:{p['id']}", self.site, name, p.get("permalink") or url, price,
+                list_price=regular if regular and regular > price else None,
+                brand=(brands[0] if brands else _brand_in(name)), image=imgs[0].get("src"),
+                in_stock=p.get("is_in_stock"), store_category=", ".join(cats[:3]) or None, found_at=url))
+        return PageResult(out, "WooCommerce Store API")
+
+
+class TeppaScraper(WooStore):
+    site, label = "teppa", "Teppa Outdoor"
+
+
+class TorreScraper(WooStore):
+    site, label, brand = "torre", "Torre", "Torre"
 
 
 # ---------------------------------------------------------------- Cencosud (Jumbo, Santa Isabel)

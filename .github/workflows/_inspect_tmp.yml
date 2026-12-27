@@ -15,4 +15,4 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
       - run: SOURCES_FILE=tools/_candidates.toml python tools/check_sources.py || true
-      - run: python tools/_inspect_tmp.py "https://teppaoutdoor.cl/tienda/" "https://teppaoutdoor.cl/wp-json/wc/store/products?per_page=2" "https://www.lacumbreonline.cl/montanismo-escalada.html" "https://lasportiva.cl/" "https://www.torre.cl/" || true
+      - run: python tools/_inspect_tmp.py "https://rutaoutdoor.cl/calzado" "https://rutaoutdoor.cl/rest/V1/products?searchCriteria[pageSize]=1" || true

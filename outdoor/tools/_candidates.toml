@@ -1,70 +1,15 @@
 [[source]]
-name = "Ruta calzado"
-site = "rutaoutdoor"
+name = "Teppa"
+site = "teppa"
 category = "auto"
-url = "https://rutaoutdoor.cl/calzado"
+url = "https://teppaoutdoor.cl/"
 [[source]]
-name = "Ruta camping"
-site = "rutaoutdoor"
+name = "Torre"
+site = "torre"
 category = "auto"
-url = "https://rutaoutdoor.cl/camping-y-trekking"
-[[source]]
-name = "Marmot hombre"
-site = "marmot"
-category = "auto"
-url = "https://www.marmot.cl/hombre"
-[[source]]
-name = "Mammut hombre"
-site = "mammut"
-category = "auto"
-url = "https://www.mammut.cl/hombre"
-[[source]]
-name = "La Cumbre escalada"
-site = "lacumbre"
-category = "auto"
-url = "https://www.lacumbreonline.cl/montanismo-escalada.html"
-[[source]]
-name = "volkanica"
-site = "volkanica"
-category = "auto"
-url = "https://volkanica.cl/collections/all"
-[[source]]
-name = "gnomo"
-site = "gnomo"
-category = "auto"
-url = "https://gnomowear.cl/collections/all"
-[[source]]
-name = "kano"
-site = "kano"
-category = "auto"
-url = "https://kanochile.cl/collections/all"
-[[source]]
-name = "discovery"
-site = "discovery"
-category = "auto"
-url = "https://discoverystore.cl/collections/all"
-[[source]]
-name = "stanley"
-site = "stanley"
-category = "auto"
-url = "https://stanley1913.cl/collections/all"
-[[source]]
-name = "salomon"
-site = "salomon"
-category = "auto"
-url = "https://salomon.cl/collections/all"
-[[source]]
-name = "kuhl"
-site = "kuhl"
-category = "auto"
-url = "https://kuhl.cl/collections/all"
+url = "https://www.torre.cl/"
 [[source]]
 name = "merrell"
 site = "merrell"
 category = "auto"
 url = "https://merrell.cl/collections/all"
-[[source]]
-name = "lukout"
-site = "lukout"
-category = "auto"
-url = "https://lukout.cl/collections/all"
