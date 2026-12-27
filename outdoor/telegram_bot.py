@@ -29,13 +29,13 @@ from utils import parse_price
 log = logging.getLogger("telegram")
 
 COMMANDS = [
-    ("precio", "Buscar: /precio galaxy a57 · /precio notebook lenovo · /precio ps5"),
+    ("precio", "Buscar: /precio wasil · /precio fenix 8 · /precio nuptse"),
     ("top", "Mayores bajadas de las últimas 24 h"),
     ("errores", "🏆 Últimos errores de precio: cuánto duraron y cuánto ahorrabas"),
     ("inflados", "📈 Precios inflados detectados (subieron para luego \"bajar\")"),
-    ("comparar", "Mismo modelo en todas las tiendas: /comparar iphone 17"),
-    ("grafico", "Gráfico del historial: /grafico iphone 17 256"),
-    ("objetivo", "Avisar bajo un precio: /objetivo 350000 galaxy a57"),
+    ("comparar", "Mismo modelo en todas las tiendas: /comparar nuptse hombre"),
+    ("grafico", "Gráfico del historial: /grafico fenix 8"),
+    ("objetivo", "Avisar bajo un precio: /objetivo 600000 fenix 8"),
     ("objetivos", "Ver y borrar tus objetivos"),
     ("prioridad", "⭐ Prioritario en TODAS las tiendas (bajadas y errores): /prioridad osmo pocket 4p"),
     ("prioridades", "Ver y quitar tus prioritarios"),
@@ -45,7 +45,7 @@ COMMANDS = [
     ("resumen", "Resumen del día ahora"),
     ("ayuda", "Todos los comandos"),
 ]
-HELP = ("📡 <b>Radar de Precios</b>\n\n" + "\n".join(f"/{c} — {html.escape(d)}" for c, d in COMMANDS) +
+HELP = ("🏔️ <b>Radar Outdoor</b>\n\n" + "\n".join(f"/{c} — {html.escape(d)}" for c, d in COMMANDS) +
         "\n\nBajo cada alerta tienes botones: 📊 historial · 🎯 avisar si baja 5% · 🔕 silenciar 24 h."
         "\n\n⏱️ Respondo en segundos mientras el radar está activo; si escribes entre ventanas, "
         "te contesto apenas parta la siguiente (máx. unos minutos).")
@@ -178,7 +178,7 @@ class TelegramBot:
                 return await self.reply(chat, "🔒 Este radar es privado.")
             m = re.match(r"^/(\w+)(?:@\w+)?\s*(.*)$", text, re.S)
             if not m:
-                return await self.reply(chat, "Usa un comando, por ejemplo /precio iphone 17 · /ayuda")
+                return await self.reply(chat, "Usa un comando, por ejemplo /precio wasil · /ayuda")
             cmd, arg = m.group(1).lower(), m.group(2).strip()
             handler = getattr(self, f"cmd_{cmd}", None)
             if handler is None:
@@ -193,7 +193,7 @@ class TelegramBot:
 
     async def cmd_precio(self, store, chat, arg):
         if not arg:
-            return await self.reply(chat, "¿Qué busco? Ejemplo: /precio galaxy a57")
+            return await self.reply(chat, "¿Qué busco? Ejemplo: /precio wasil charquican")
         rows = search(store, arg)
         if not rows:
             return await self.reply(chat, f"No encontré «{html.escape(arg)}» en las tiendas monitoreadas.")
@@ -216,7 +216,7 @@ class TelegramBot:
         drops = sorted(((r, (r["price"] / r["old"] - 1) * 100) for r in rows if r["old"] and r["price"] < r["old"]),
                        key=lambda x: x[1])[:10]
         if not drops:
-            return await self.reply(chat, "Sin bajadas en las últimas 24 h todavía. El radar sigue mirando 📡")
+            return await self.reply(chat, "Sin bajadas en las últimas 24 h todavía. El radar sigue mirando 🏔️")
         lines = ["📉 <b>Top bajadas 24 h</b>"]
         for i, (r, pct) in enumerate(drops, 1):
             lines.append(f"{i}. <b>{clp(r['price'])}</b> ({pct:+.0f}%) {SITE_LABELS.get(r['site'])} — "
@@ -255,7 +255,7 @@ class TelegramBot:
 
     async def cmd_comparar(self, store, chat, arg):
         if not arg:
-            return await self.reply(chat, "Ejemplo: /comparar iphone 17 256")
+            return await self.reply(chat, "Ejemplo: /comparar nuptse hombre")
         words = _norm(arg).split()
         rows = store.conn.execute("SELECT * FROM products WHERE missing_since IS NULL AND group_key<>''").fetchall()
         groups: dict[str, list] = {}
@@ -281,7 +281,7 @@ class TelegramBot:
     async def cmd_grafico(self, store, chat, arg):
         rows = search(store, arg, 1) if arg else []
         if not rows:
-            return await self.reply(chat, "Ejemplo: /grafico iphone 17 256 (busca y grafica el más barato)")
+            return await self.reply(chat, "Ejemplo: /grafico fenix 8 (busca y grafica el más barato)")
         await self.send_chart(store, chat, rows[0])
 
     async def cmd_objetivo(self, store, chat, arg):
@@ -290,7 +290,7 @@ class TelegramBot:
         price = parse_price(price_tok) if price_tok else None
         words = [t for t in tokens if t != price_tok]
         if not price or not words:
-            return await self.reply(chat, "Ejemplo: /objetivo 350000 galaxy a57\n(te aviso cuando un producto con esas palabras baje de ese precio)")
+            return await self.reply(chat, "Ejemplo: /objetivo 600000 fenix 8\n(te aviso cuando un producto con esas palabras baje de ese precio)")
         label = f"{' '.join(words)} bajo {clp(price)}"
         userprefs.add_target(store, label, price, tuple(w.lower() for w in words))
         now = [r for r in search(store, " ".join(words), 50) if r["price"] <= price]
@@ -302,7 +302,7 @@ class TelegramBot:
         fixed = [f"• {html.escape(t.label)} <i>(fijo en sources.toml)</i>" for t in config.TARGETS]
         mine = [f"{i}. {html.escape(t['label'])}" for i, t in enumerate(userprefs.db_targets(store), 1)]
         if not fixed and not mine:
-            return await self.reply(chat, "No tienes objetivos. Crea uno: /objetivo 350000 galaxy a57")
+            return await self.reply(chat, "No tienes objetivos. Crea uno: /objetivo 600000 fenix 8")
         await self.reply(chat, "🎯 <b>Tus objetivos</b>\n" + "\n".join(mine + fixed) +
                          ("\n\nBorrar: /borrar 1" if mine else ""))
 

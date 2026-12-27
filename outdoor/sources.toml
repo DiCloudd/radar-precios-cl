@@ -19,7 +19,9 @@
 #     ❌ Lider / Unimarc  -> PerimeterX / Access Denied a la nube (Lider sirve desde un PC en Chile: node.py)
 #     ❌ Decathlon        -> Cloudflare "Just a moment"
 #     ❌ Columbia, Casio, Suunto, Coros, Haglöfs -> no responden a la nube
-#     ❔ Marmot, Mammut, Torre -> mismo Magento que Andesgear: probar con tools/probe.py antes de activarlas
+#     ✅ (dic-27) Volkánica, Gnomo, Kano, Discovery, Stanley, Salomon, Kühl, Merrell, Lukout,
+#        Ruta Outdoor (Jumpseller), Teppa (WooCommerce)
+#     ❌ La Cumbre -> robots.txt prohíbe los listados · Torre -> ya no vende outdoor (artículos escolares)
 # ============================================================================
 
 
@@ -172,6 +174,181 @@ site = "thenorthface"
 category = "auto"
 url = "https://www.thenorthface.cl/mujer"
 max_pages = 6
+fast = false
+
+
+# ============================== 🏔️ MÁS TIENDAS OUTDOOR (dic-2026) =========
+#  Shopify: Volkánica, Gnomo, Kano, Discovery, Stanley, Salomon, Kühl, Merrell, Lukout
+#  Jumpseller: Ruta Outdoor (15 por página) · WooCommerce: Teppa
+#  Marmot y Mammut: mismo servidor que Andesgear/TNF, que responde 503 si se le pide más; Andesgear ya vende ambas
+#  marcas, así que no se agregan aparte (sus extractores quedan listos: site = "marmot" / "mammut").
+
+[[source]]
+name = "Volkánica"
+site = "volkanica"
+category = "auto"
+url = "https://volkanica.cl/collections/all"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Gnomo"
+site = "gnomo"
+category = "auto"
+url = "https://gnomowear.cl/collections/all"
+max_pages = 2
+fast = false
+
+[[source]]
+name = "Kano Chile"
+site = "kano"
+category = "auto"
+url = "https://kanochile.cl/collections/all"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Discovery Store"
+site = "discovery"
+category = "auto"
+url = "https://discoverystore.cl/collections/all"
+max_pages = 2
+fast = false
+
+[[source]]
+name = "Stanley"
+site = "stanley"
+category = "auto"
+url = "https://stanley1913.cl/collections/all"
+max_pages = 3
+fast = false
+
+[[source]]
+name = "Salomon"
+site = "salomon"
+category = "auto"
+url = "https://salomon.cl/collections/all"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Kühl"
+site = "kuhl"
+category = "auto"
+url = "https://kuhl.cl/collections/all"
+max_pages = 3
+fast = false
+
+[[source]]
+name = "Merrell"
+site = "merrell"
+category = "auto"
+url = "https://merrell.cl/collections/all"
+max_pages = 4
+fast = false
+
+[[source]]
+name = "Lukout"
+site = "lukout"
+category = "auto"
+url = "https://lukout.cl/collections/all"
+max_pages = 1
+fast = false
+
+[[source]]
+name = "Ruta Outdoor · Vestuario hombre"
+site = "rutaoutdoor"
+category = "auto"
+url = "https://rutaoutdoor.cl/vestuario-hombre"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Ruta Outdoor · Vestuario mujer"
+site = "rutaoutdoor"
+category = "auto"
+url = "https://rutaoutdoor.cl/vestuario-mujer"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Ruta Outdoor · Calzado hombre"
+site = "rutaoutdoor"
+category = "auto"
+url = "https://rutaoutdoor.cl/calzado-hombre"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Ruta Outdoor · Calzado mujer"
+site = "rutaoutdoor"
+category = "auto"
+url = "https://rutaoutdoor.cl/calzado-mujer"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Ruta Outdoor · Mochilas y bolsos"
+site = "rutaoutdoor"
+category = "auto"
+url = "https://rutaoutdoor.cl/mochilas-y-bolsos"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Ruta Outdoor · Carpas"
+site = "rutaoutdoor"
+category = "auto"
+url = "https://rutaoutdoor.cl/carpas"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Ruta Outdoor · Sacos de dormir"
+site = "rutaoutdoor"
+category = "auto"
+url = "https://rutaoutdoor.cl/sacos-de-dormir"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Ruta Outdoor · Cocina"
+site = "rutaoutdoor"
+category = "auto"
+url = "https://rutaoutdoor.cl/cocina"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Ruta Outdoor · Iluminacion"
+site = "rutaoutdoor"
+category = "auto"
+url = "https://rutaoutdoor.cl/iluminacion"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Ruta Outdoor · Material escalada"
+site = "rutaoutdoor"
+category = "auto"
+url = "https://rutaoutdoor.cl/material-escalada"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Ruta Outdoor · Electronica outdoor"
+site = "rutaoutdoor"
+category = "auto"
+url = "https://rutaoutdoor.cl/electronica-outdoor"
+max_pages = 6
+fast = false
+
+[[source]]
+name = "Teppa Outdoor"
+site = "teppa"
+category = "auto"
+url = "https://teppaoutdoor.cl/"
+max_pages = 2
 fast = false
 
 
