@@ -7,7 +7,7 @@ from .lider import LiderScraper
 from .outdoor import (AndesgearScraper, AtakamaScraper, DiscoveryScraper, DoiteScraper, GnomoScraper, GufoScraper,
                       JumboScraper, KanoScraper, KuhlScraper, LippiScraper, LukoutScraper,
                       MammutScraper, MarmotScraper, MerrellScraper, MountainHardwearScraper, PatagoniaScraper,
-                      RutaOutdoorScraper, SalomonScraper, TeppaScraper, TorreScraper, SantaIsabelScraper, StanleyScraper, TheNorthFaceScraper,
+                      RutaOutdoorScraper, SalomonScraper, TeppaScraper, SantaIsabelScraper, StanleyScraper, TheNorthFaceScraper,
                       VolkanicaScraper, WildlamaScraper)
 from .paris import ParisScraper
 from .product_page import ProductPageScraper
@@ -18,7 +18,7 @@ SCRAPERS: dict[str, type[Scraper]] = {
         DoiteScraper, LippiScraper, PatagoniaScraper, WildlamaScraper, AtakamaScraper, GufoScraper,
         MountainHardwearScraper, AndesgearScraper, TheNorthFaceScraper, JumboScraper, SantaIsabelScraper,
         VolkanicaScraper, GnomoScraper, KanoScraper, DiscoveryScraper, StanleyScraper, SalomonScraper, KuhlScraper,
-        MerrellScraper, LukoutScraper, RutaOutdoorScraper, MarmotScraper, MammutScraper, TeppaScraper, TorreScraper,
+        MerrellScraper, LukoutScraper, RutaOutdoorScraper, MarmotScraper, MammutScraper, TeppaScraper,
     )
 }
 

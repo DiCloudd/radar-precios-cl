@@ -176,16 +176,58 @@ class TheNorthFaceScraper(MagentoStore):
     site, label, brand = "thenorthface", "The North Face", "The North Face"
 
 
-class RutaOutdoorScraper(MagentoStore):
-    site, label = "rutaoutdoor", "Ruta Outdoor"
-
-
 class MarmotScraper(MagentoStore):
     site, label, brand = "marmot", "Marmot", "Marmot"
 
 
 class MammutScraper(MagentoStore):
     site, label, brand = "mammut", "Mammut", "Mammut"
+
+
+# ---------------------------------------------------------------- Jumpseller
+_JS_NAME = re.compile(r'<a\s+href="([^"]+)"\s+class="product-block__name"[^>]*>\s*(.*?)\s*</a>', re.S)
+_JS_BRAND = re.compile(r'product-block__brand[^"]*">\s*([^<]+?)\s*</span>')
+_JS_PRICE = re.compile(r'class="product-block__price([^"]*)"[^>]*>\s*(\$\s?[\d.]+)')
+_JS_IMG = re.compile(r'<img[^>]+(?:data-)?src="(https://[^"]*jumpseller[^"]+)"')
+
+
+class JumpsellerStore(Scraper):
+    """Listado de categoría de Jumpseller (.product-block). Paginación ?page=N."""
+
+    def page_url(self, base_url: str, n: int) -> str | None:
+        return base_url if n == 1 else with_query(base_url, page=n)
+
+    def parse(self, text: str, url: str) -> PageResult:
+        names = list(_JS_NAME.finditer(text))
+        out, seen = [], set()
+        for i, m in enumerate(names):
+            href, name = m.group(1), html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip()
+            if href in seen or not name:
+                continue
+            after = text[m.end(): names[i + 1].start() if i + 1 < len(names) else m.end() + 4000]
+            before = text[names[i - 1].end() if i else max(0, m.start() - 4000): m.start()]
+            prices = [(cls, parse_price(v)) for cls, v in _JS_PRICE.findall(after[:2500])]
+            now = [v for cls, v in prices if v and "old" not in cls and "compare" not in cls]
+            old = [v for cls, v in prices if v and ("old" in cls or "compare" in cls)]
+            if not now:
+                continue
+            seen.add(href)
+            price = min(now)
+            lst = max(old + now)
+            brand = _JS_BRAND.findall(before[-1500:])
+            imgs = _JS_IMG.findall(before)
+            slug = href.strip("/").rsplit("/", 1)[-1]
+            out.append(Product(
+                f"{self.site}:{slug}", self.site, name, absolute(url, href), price,
+                list_price=lst if lst > price else None,
+                brand=brand[-1].title() if brand else _brand_in(name), image=imgs[-1] if imgs else None,
+                in_stock=False if re.search(r"agotado|sin stock", after[:1500], re.I) else None, found_at=url))
+        pages = [int(x) for x in re.findall(r'[?&]page=(\d+)', text)]
+        return PageResult(out, "Jumpseller listado", max(pages) if pages else None)
+
+
+class RutaOutdoorScraper(JumpsellerStore):
+    site, label = "rutaoutdoor", "Ruta Outdoor"
 
 
 # ---------------------------------------------------------------- WooCommerce
@@ -227,10 +269,6 @@ class WooStore(Scraper):
 
 class TeppaScraper(WooStore):
     site, label = "teppa", "Teppa Outdoor"
-
-
-class TorreScraper(WooStore):
-    site, label, brand = "torre", "Torre", "Torre"
 
 
 # ---------------------------------------------------------------- Cencosud (Jumbo, Santa Isabel)

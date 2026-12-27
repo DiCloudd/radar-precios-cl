@@ -15,4 +15,5 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
       - run: SOURCES_FILE=tools/_candidates.toml python tools/check_sources.py || true
-      - run: python tools/_inspect_tmp.py "https://rutaoutdoor.cl/calzado" "https://rutaoutdoor.cl/rest/V1/products?searchCriteria[pageSize]=1" || true
+      - run: python tools/_inspect_tmp.py "https://kawenoutdoor.cl/" "https://www.kawen.cl/" "https://kawenoutdoor.com/" || true
+      - run: python tools/check_sources.py || true

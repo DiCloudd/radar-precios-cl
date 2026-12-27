@@ -1,15 +1,10 @@
 [[source]]
-name = "Teppa"
-site = "teppa"
+name = "kawen1"
+site = "volkanica"
 category = "auto"
-url = "https://teppaoutdoor.cl/"
+url = "https://kawenoutdoor.cl/collections/all"
 [[source]]
-name = "Torre"
-site = "torre"
+name = "kawen2"
+site = "volkanica"
 category = "auto"
-url = "https://www.torre.cl/"
-[[source]]
-name = "merrell"
-site = "merrell"
-category = "auto"
-url = "https://merrell.cl/collections/all"
+url = "https://kawen.cl/collections/all"
